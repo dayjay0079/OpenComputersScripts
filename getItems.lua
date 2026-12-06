@@ -36,19 +36,22 @@ while true do
     local inventory = transposer.getAllStacks(sourceSide).getAll()
     for slot, item in pairs(inventory) do
         -- if string.match(item.name, "ic2:quantum") ~= nil then
-        if string.match(item.name, "minecraft:cobblestone") ~= nil then
-            local sinkSlot = transferItem(slot, sourceSide, sinkSide, 1)
-            if sinkSlot == -1 then
-                print("No empty slots available in sink inventory")
-                break
-            end
-            print(string.format("Found \"%s\". Transfering to slot %d/%d", item.name, sinkSlot, transposer.getInventorySize(sinkSide)))
-        else
-            transferItem(trashSlot, sourceSide, trashSide, item.size)
-            if trashSlot > trashMaxSlot then
-                trashSlot = 1 
-            else 
-                trashSlot = trashSlot + 1
+        if item.size > 0 then
+            if string.match(item.name, "minecraft:cobblestone") ~= nil then
+                local sinkSlot = transferItem(slot, sourceSide, sinkSide, 1)
+                if sinkSlot == -1 then
+                    print("No empty slots available in sink inventory")
+                    break
+                end
+                print(string.format("Found \"%s\". Transfering to slot %d/%d", item.name, sinkSlot, transposer.getInventorySize(sinkSide)))
+            else
+                transferItem(trashSlot, sourceSide, trashSide, item.size)
+                trashSlot = (trashSlot % trashMaxSlot) + 1
+                -- if trashSlot > trashMaxSlot then
+                --     trashSlot = 1 
+                -- else 
+                --     trashSlot = trashSlot + 1
+                -- end
             end
         end
     end
