@@ -1,10 +1,12 @@
+local args = table.pack(...)
+
 local component = require("component")
 local sides = require("sides")
 local os = require("os")
 local transposer = component.transposer
 
-local sourceSide = sides.west
-local sinkSide = sides.up
+local sourceSide = sides.args[1]
+local sinkSide = sides.args[2]
 
 local getFirstEmptySlot = function (side)
     local slot = 1
@@ -18,23 +20,29 @@ local getFirstEmptySlot = function (side)
     return slot
 end
 
+local transferItem = function (sourceSlot, sourceSide, sinkSide, amount)
+    local sinkSlot = getFirstEmptySlot(sinkSide)
+    if sinkSlot ~= -1 then
+        transposer.transferItem(sourceSide, sinkSide, amount, sourceSlot, sinkSlot)
+    end
+    return sinkSlot
+end
+
 
 while true do
-    print("Checking inventory...")
+    -- print("Checking inventory...")
     local inventory = transposer.getAllStacks(sourceSide).getAll()
     for slot, item in pairs(inventory) do
         if string.match(item.name, "ic2:quantum") ~= nil then
-            local firstEmptySlot = getFirstEmptySlot(sinkSide)
-            if firstEmptySlot == -1 then
+            local sinkSlot = transferItem(slot, sourceSide, sinkSide, 1)
+            if sinkSlot == -1 then
                 print("No empty slots available in sink inventory")
                 break
             end
-
-            print(string.format("Found \"%s\". Transfering to slot %d/%d", item.name, firstEmptySlot, transposer.getInventorySize(sinkSide)))
-            transposer.transferItem(sourceSide, sinkSide, 1, slot, firstEmptySlot)
+            print(string.format("Found \"%s\". Transfering to slot %d/%d", item.name, sinkSlot, transposer.getInventorySize(sinkSide)))
         end
     end
 
-    print()
+    -- print()
     os.sleep(30)
 end
