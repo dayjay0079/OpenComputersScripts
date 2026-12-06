@@ -5,9 +5,9 @@ local sides = require("sides")
 local os = require("os")
 local transposer = component.transposer
 
-local sourceSide = sides.west
-local sinkSide = sides.up
-local trashSide = sides.east
+local sourceSide = sides[args[1]]
+local sinkSide = sides[args[2]]
+local trashSide = sides[args[3]]
 
 local getFirstEmptySlot = function (side)
     local slot = 1
@@ -21,22 +21,14 @@ local getFirstEmptySlot = function (side)
     return slot
 end
 
--- local transferItem = function (sourceSlot, sourceSide, sinkSide, sinkSlot, amount)
---     if sinkSlot ~= -1 then
---         transposer.transferItem(sourceSide, sinkSide, amount, sourceSlot, sinkSlot)
---     end
---     return sinkSlot
--- end
-
 local trashSlot = 1
-local trashMaxSlot = transposer.getInventorySize(trashSide)
+local trashMaxSlot = 27
 while true do
-    print("Checking inventory...")
+    -- print("Checking inventory...")
     local inventory = transposer.getAllStacks(sourceSide).getAll()
     for slot, item in pairs(inventory) do
-        -- if string.match(item.name, "ic2:quantum") ~= nil then
         if item.size > 0 then
-            if string.match(item.name, "minecraft:cobblestone") ~= nil then
+            if string.match(item.name, "ic2:quantum") ~= nil then
                 local sinkSlot = getFirstEmptySlot(sinkSide)
                 if sinkSlot == -1 then
                     print("No empty slots available in sink inventory")
@@ -46,16 +38,12 @@ while true do
                 transposer.transferItem(sourceSide, sinkSide, 1, slot, sinkSlot)
                 print(string.format("Found \"%s\". Transfering to slot %d/%d", item.name, sinkSlot, transposer.getInventorySize(sinkSide)))
             else
+                -- print("Trashing", item.label)
                 transposer.transferItem(sourceSide, trashSide, item.size, slot, trashSlot)
                 trashSlot = (trashSlot % trashMaxSlot) + 1
-                -- if trashSlot > trashMaxSlot then
-                --     trashSlot = 1 
-                -- else 
-                --     trashSlot = trashSlot + 1
-                -- end
             end
         end
     end
 
-    os.sleep(5)
+    os.sleep(30)
 end
