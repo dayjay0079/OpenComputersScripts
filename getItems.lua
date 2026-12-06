@@ -21,13 +21,12 @@ local getFirstEmptySlot = function (side)
     return slot
 end
 
-local transferItem = function (sourceSlot, sourceSide, sinkSide, amount)
-    local sinkSlot = getFirstEmptySlot(sinkSide)
-    if sinkSlot ~= -1 then
-        transposer.transferItem(sourceSide, sinkSide, amount, sourceSlot, sinkSlot)
-    end
-    return sinkSlot
-end
+-- local transferItem = function (sourceSlot, sourceSide, sinkSide, sinkSlot, amount)
+--     if sinkSlot ~= -1 then
+--         transposer.transferItem(sourceSide, sinkSide, amount, sourceSlot, sinkSlot)
+--     end
+--     return sinkSlot
+-- end
 
 local trashSlot = 1
 local trashMaxSlot = transposer.getInventorySize(trashSide)
@@ -38,14 +37,16 @@ while true do
         -- if string.match(item.name, "ic2:quantum") ~= nil then
         if item.size > 0 then
             if string.match(item.name, "minecraft:cobblestone") ~= nil then
-                local sinkSlot = transferItem(slot, sourceSide, sinkSide, 1)
+                local sinkSlot = getFirstEmptySlot(sinkSide)
                 if sinkSlot == -1 then
                     print("No empty slots available in sink inventory")
                     break
                 end
+
+                transposer.transferItem(sourceSide, sinkSide, 1, slot, sinkSlot)
                 print(string.format("Found \"%s\". Transfering to slot %d/%d", item.name, sinkSlot, transposer.getInventorySize(sinkSide)))
             else
-                transferItem(trashSlot, sourceSide, trashSide, item.size)
+                transposer.transferItem(sourceSide, trashSide, item.size, slot, trashSlot)
                 trashSlot = (trashSlot % trashMaxSlot) + 1
                 -- if trashSlot > trashMaxSlot then
                 --     trashSlot = 1 
