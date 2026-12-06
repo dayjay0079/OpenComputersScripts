@@ -5,8 +5,9 @@ local sides = require("sides")
 local os = require("os")
 local transposer = component.transposer
 
-local sourceSide = sides.args[1]
-local sinkSide = sides.args[2]
+local sourceSide = sides.west
+local sinkSide = sides.up
+local trashSide = sides.east
 
 local getFirstEmptySlot = function (side)
     local slot = 1
@@ -28,21 +29,29 @@ local transferItem = function (sourceSlot, sourceSide, sinkSide, amount)
     return sinkSlot
 end
 
-
+local trashSlot = 1
+local trashMaxSlot = transposer.getInventorySize(trashSide)
 while true do
-    -- print("Checking inventory...")
+    print("Checking inventory...")
     local inventory = transposer.getAllStacks(sourceSide).getAll()
     for slot, item in pairs(inventory) do
-        if string.match(item.name, "ic2:quantum") ~= nil then
+        -- if string.match(item.name, "ic2:quantum") ~= nil then
+        if string.match(item.name, "minecraft:cobblestone") ~= nil then
             local sinkSlot = transferItem(slot, sourceSide, sinkSide, 1)
             if sinkSlot == -1 then
                 print("No empty slots available in sink inventory")
                 break
             end
             print(string.format("Found \"%s\". Transfering to slot %d/%d", item.name, sinkSlot, transposer.getInventorySize(sinkSide)))
+        else
+            transferItem(trashSlot, sourceSide, trashSide, item.size)
+            if trashSlot > trashMaxSlot then
+                trashSlot = 1 
+            else 
+                trashSlot = trashSlot + 1
+            end
         end
     end
 
-    -- print()
-    os.sleep(30)
+    os.sleep(5)
 end
